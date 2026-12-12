@@ -51,7 +51,48 @@ textarea{resize:vertical;min-height:76px}
 .bar-fill{height:100%;background:var(--green);border-radius:20px}
 .detail{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;margin:5px 0 10px}
 details{margin-top:12px}
-summary{cursor:pointer;font-size:13px;color:var(--muted)}
+summary{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:12px;
+width:100%;
+min-height:44px;
+padding:12px;
+border:1px solid var(--line);
+border-radius:12px;
+background:var(--input);
+color:var(--text);
+font-size:13px;
+font-weight:600;
+line-height:1.5;
+cursor:pointer;
+list-style:none;
+-webkit-tap-highlight-color:transparent
+}
+summary::-webkit-details-marker{display:none}
+summary::marker{content:''}
+summary::after{
+content:'';
+display:block;
+width:9px;
+height:9px;
+margin:-4px 3px 0 0;
+border-right:2px solid currentColor;
+border-bottom:2px solid currentColor;
+transform:rotate(45deg);
+flex-shrink:0
+}
+details[open]>summary::after{
+transform:rotate(225deg);
+margin:4px 3px 0 0
+}
+summary:active{opacity:.65}
+summary:focus-visible{
+outline:2px solid var(--text);
+outline-offset:2px
+}
+details[open]>summary{margin-bottom:14px}
 .actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
 .actions button{padding:8px 10px;font-size:12px}
 .danger{color:var(--red)}
@@ -74,7 +115,7 @@ h1{font-size:24px}
 <div>
 <h1>READING OS</h1>
 <small>Read. Reflect. Grow.</small>
-<div class="version">v1.0.0</div>
+<div class="version">v1.0.1</div>
 </div>
 <div class="controls">
 <button id="langBtn" type="button">EN</button>
