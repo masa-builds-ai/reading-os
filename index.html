@@ -1,0 +1,777 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c1421" id="themeColor">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>READING OS</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0c1421;--panel:#142031;--input:#101b2b;--text:#eef4ff;--muted:#a9b9cf;--line:#2b3a50;--green:#86efac;--red:#fb7185;color-scheme:dark}
+body.light{--bg:#f4f5f7;--panel:#fff;--input:#f1f3f6;--text:#172033;--muted:#667085;--line:#dce1e8;--green:#15803d;--red:#be123c;color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:600px;margin:auto;padding:24px 18px 45px}
+header,.row{display:flex;align-items:center;gap:8px}
+header,.between{justify-content:space-between}
+h1{margin:0;font-size:29px;letter-spacing:-1px}
+h2{margin:0 0 15px;font-size:18px}
+h3{margin:0;font-size:17px;overflow-wrap:anywhere}
+small,.muted{color:var(--muted);font-size:12px}
+.version{color:var(--muted);font-size:11px;margin-top:5px}
+.controls{display:flex;gap:6px;flex-shrink:0}
+button,input,select,textarea{font:inherit}
+button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:12px;cursor:pointer}
+button:active{opacity:.65}
+button:disabled{opacity:.4;cursor:default}
+.controls button{border-radius:999px;padding:8px 11px;font-size:12px;font-weight:600;white-space:nowrap}
+.card{margin-top:16px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{padding:12px;background:var(--input);border-radius:12px;min-width:0}
+.number{font-size:25px;font-weight:750;margin-top:5px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.primary{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:700}
+.full{width:100%;margin-top:12px}
+label{display:block;color:var(--muted);font-size:12px;margin:14px 0 7px}
+input,select,textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--input);color:var(--text);padding:12px;font-size:16px}
+select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,var(--text) 50%),linear-gradient(135deg,var(--text) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+textarea{resize:vertical;min-height:76px}
+.hint{color:var(--muted);font-size:12px;line-height:1.7;margin:10px 0 0}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:12px 0}
+.filters button{font-size:11px;padding:9px 3px;white-space:nowrap}
+.filters .selected{background:var(--text);color:var(--bg);font-weight:700}
+.book{padding:16px 0;border-bottom:1px solid var(--line)}
+.book:last-child{border:0;padding-bottom:0}
+.book:first-child{padding-top:0}
+.book-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.book-head>div{min-width:0}
+.pill{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:5px 8px;white-space:nowrap;color:var(--muted)}
+.pill.finished{color:var(--green)}
+.bar{height:7px;background:var(--line);border-radius:20px;overflow:hidden;margin:8px 0}
+.bar-fill{height:100%;background:var(--green);border-radius:20px}
+.detail{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;margin:5px 0 10px}
+details{margin-top:12px}
+summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+.actions button{padding:8px 10px;font-size:12px}
+.danger{color:var(--red)}
+.empty{text-align:center;color:var(--muted);font-size:14px;padding:22px 0;line-height:1.7}
+.footer{text-align:center;margin-top:35px;line-height:1.9}
+#toast{position:fixed;left:50%;bottom:max(25px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:90%;width:max-content;background:var(--text);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:13px;text-align:center;z-index:100}
+#warning{color:var(--red);border-color:var(--red);line-height:1.7}
+[hidden]{display:none!important}
+@media(max-width:360px){
+h1{font-size:24px}
+.controls button{padding:7px 9px}
+.number{font-size:21px}
+.filters button{font-size:10px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div>
+<h1>READING OS</h1>
+<small>Read. Reflect. Grow.</small>
+<div class="version">v1.0.0</div>
+</div>
+<div class="controls">
+<button id="langBtn" type="button">EN</button>
+<button id="themeBtn" type="button">ライト</button>
+</div>
+</header>
+
+<div class="card" id="warning" role="alert" hidden></div>
+
+<section class="card">
+<h2 data-t="overview"></h2>
+<div class="grid">
+<div class="stat">
+<small data-t="totalBooks"></small>
+<div class="number" id="totalBooks">0</div>
+</div>
+<div class="stat">
+<small data-t="finishedBooks"></small>
+<div class="number" id="finishedBooks">0</div>
+</div>
+<div class="stat">
+<small data-t="reading"></small>
+<div class="number" id="readingBooks">0</div>
+</div>
+<div class="stat">
+<small data-t="pagesRead"></small>
+<div class="number" id="pagesRead">0</div>
+</div>
+</div>
+<p class="hint" data-t="statsHint"></p>
+</section>
+
+<button class="primary full" type="button" id="addBtn" data-t="add"></button>
+
+<section class="card" id="editor" hidden>
+<h2 id="editorTitle"></h2>
+<form id="bookForm">
+
+<label for="bookTitle" data-t="title"></label>
+<input id="bookTitle" required maxlength="300">
+
+<label for="author" data-t="author"></label>
+<input id="author" maxlength="200">
+
+<label for="status" data-t="status"></label>
+<select id="status">
+<option value="unread" data-t="unread"></option>
+<option value="reading" data-t="reading"></option>
+<option value="finished" data-t="finished"></option>
+</select>
+
+<div class="grid">
+<div>
+<label for="total" data-t="totalPages"></label>
+<input id="total" type="number" min="1" max="1000000" step="1" required inputmode="numeric">
+</div>
+<div>
+<label for="current" data-t="currentPage"></label>
+<input id="current" type="number" min="0" max="1000000" step="1" value="0" required inputmode="numeric">
+</div>
+</div>
+
+<label for="notes" data-t="notes"></label>
+<textarea id="notes" maxlength="20000"></textarea>
+
+<label for="insight" data-t="insight"></label>
+<textarea id="insight" maxlength="20000"></textarea>
+
+<label for="action" data-t="action"></label>
+<textarea id="action" maxlength="20000"></textarea>
+
+<div class="grid" style="margin-top:16px">
+<button type="button" id="cancelBtn" data-t="cancel"></button>
+<button class="primary" type="submit" data-t="save"></button>
+</div>
+</form>
+</section>
+
+<section class="card">
+<h2 data-t="library"></h2>
+<input id="search" type="search" autocomplete="off">
+
+<div class="filters" id="filters">
+<button type="button" data-filter="all" data-t="all"></button>
+<button type="button" data-filter="unread" data-t="unread"></button>
+<button type="button" data-filter="reading" data-t="reading"></button>
+<button type="button" data-filter="finished" data-t="finished"></button>
+</div>
+
+<div id="books"></div>
+</section>
+
+<section class="card">
+<h2 data-t="settings"></h2>
+<div class="grid">
+<button type="button" id="exportBtn" data-t="export"></button>
+<button type="button" id="importBtn" data-t="import"></button>
+</div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<p class="hint" data-t="privacy"></p>
+</section>
+
+<footer class="footer">
+<small>100 Days of Building<br>Build. Learn. Repeat.</small>
+</footer>
+</main>
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+'use strict';
+
+const KEY='reading_os_v1';
+const $=id=>document.getElementById(id);
+
+const words={
+ja:{
+overview:'読書統計',
+totalBooks:'登録冊数',
+finishedBooks:'読了冊数',
+reading:'読書中',
+pagesRead:'現在の合計ページ',
+statsHint:'登録した本の現在ページの合計です。日別の読書量ではありません。',
+add:'＋ 本を登録',
+editBook:'本を編集',
+title:'本のタイトル',
+author:'著者（任意）',
+status:'読書状況',
+unread:'未読',
+finished:'読了',
+totalPages:'総ページ数',
+currentPage:'現在ページ',
+notes:'読書メモ',
+insight:'学んだこと',
+action:'次の行動',
+cancel:'キャンセル',
+save:'保存',
+library:'本の一覧',
+all:'すべて',
+search:'タイトル・著者を検索',
+empty:'本がありません。最初の1冊を登録しましょう。',
+noMatch:'該当する本がありません。',
+progress:'進捗',
+update:'進捗更新',
+edit:'編集',
+remove:'削除',
+details:'メモ・学び・次の行動',
+settings:'設定',
+export:'バックアップ出力',
+import:'バックアップ復元',
+privacy:'データはこの端末のブラウザ内に保存されます。定期的にバックアップしてください。',
+saved:'保存しました',
+deleted:'削除しました',
+deleteAsk:'この本を削除しますか？',
+pageAsk:'現在ページを入力してください（0〜{max}）',
+invalid:'タイトルとページ数を確認してください。',
+invalidPage:'0〜総ページ数の整数を入力してください。',
+storage:'端末内保存に失敗しました。データをバックアップし、保存環境を確認してください。',
+loadError:'保存データを読み込めません。既存データ保護のため書き込みを停止しました。有効なバックアップから復元してください。',
+restoreAsk:'現在のデータをバックアップしましたか？ 復元すると現在の全データを置き換えます。',
+restored:'復元しました',
+badFile:'有効なREADING OSのバックアップではありません。',
+exported:'バックアップを出力しました',
+unsaved:'入力中の変更を破棄しますか？',
+pageUnit:'ページ'
+},
+en:{
+overview:'Reading overview',
+totalBooks:'Total books',
+finishedBooks:'Finished books',
+reading:'Reading',
+pagesRead:'Total current pages',
+statsHint:'Sum of current pages across your library, not daily reading activity.',
+add:'+ Add book',
+editBook:'Edit book',
+title:'Book title',
+author:'Author (optional)',
+status:'Reading status',
+unread:'To read',
+finished:'Finished',
+totalPages:'Total pages',
+currentPage:'Current page',
+notes:'Reading notes',
+insight:'What I learned',
+action:'Next action',
+cancel:'Cancel',
+save:'Save',
+library:'My library',
+all:'All',
+search:'Search title or author',
+empty:'No books yet. Add your first book.',
+noMatch:'No matching books.',
+progress:'Progress',
+update:'Update progress',
+edit:'Edit',
+remove:'Delete',
+details:'Notes, insights & action',
+settings:'Settings',
+export:'Export backup',
+import:'Restore backup',
+privacy:'Data is stored locally in this browser. Export backups regularly.',
+saved:'Saved',
+deleted:'Deleted',
+deleteAsk:'Delete this book?',
+pageAsk:'Enter your current page (0–{max})',
+invalid:'Check the title and page numbers.',
+invalidPage:'Enter a whole number from 0 to the total pages.',
+storage:'Local storage failed. Back up your data and check your storage settings.',
+loadError:'Stored data could not be loaded. Writes are blocked to protect it. Restore a valid backup.',
+restoreAsk:'Have you backed up your current data? Restoring replaces all current data.',
+restored:'Backup restored',
+badFile:'This is not a valid READING OS backup.',
+exported:'Backup exported',
+unsaved:'Discard unsaved changes?',
+pageUnit:'pages'
+}
+};
+
+const fresh=()=>({
+schema:1,
+lang:'ja',
+theme:'dark',
+books:[]
+});
+
+let state=fresh(),
+blocked=false,
+storageError=false,
+filter='all',
+editing=null,
+dirty=false,
+timer;
+
+function validBook(b){
+return b&&
+typeof b.id==='string'&&
+b.id.length>0&&
+typeof b.title==='string'&&
+b.title.trim().length>0&&
+typeof b.author==='string'&&
+Number.isInteger(b.total)&&
+b.total>=1&&
+b.total<=1000000&&
+Number.isInteger(b.current)&&
+b.current>=0&&
+b.current<=b.total&&
+['unread','reading','finished'].includes(b.status)&&
+(b.status==='unread'?b.current===0:b.status==='finished'?b.current===b.total:b.current<b.total)&&
+['notes','insight','action'].every(k=>typeof b[k]==='string');
+}
+
+function validState(s){
+return s&&
+s.schema===1&&
+['ja','en'].includes(s.lang)&&
+['dark','light'].includes(s.theme)&&
+Array.isArray(s.books)&&
+s.books.every(validBook)&&
+new Set(s.books.map(b=>b.id)).size===s.books.length;
+}
+
+try{
+const raw=localStorage.getItem(KEY);
+if(raw!==null){
+const s=JSON.parse(raw);
+if(!validState(s))throw Error();
+state=s;
+}
+}catch(e){
+blocked=true;
+}
+
+const t=k=>words[state.lang][k]||k;
+
+const nf=n=>new Intl.NumberFormat(
+state.lang==='ja'?'ja-JP':'en-US'
+).format(n);
+
+function warn(){
+$('warning').hidden=!(blocked||storageError);
+$('warning').textContent=t(blocked?'loadError':'storage');
+}
+
+function commit(next,restore=false){
+if(blocked&&!restore){
+warn();
+return false;
+}
+try{
+localStorage.setItem(KEY,JSON.stringify(next));
+state=next;
+blocked=false;
+storageError=false;
+warn();
+return true;
+}catch(e){
+storageError=true;
+warn();
+return false;
+}
+}
+
+function toast(k){
+clearTimeout(timer);
+$('toast').textContent=t(k);
+$('toast').hidden=false;
+timer=setTimeout(()=>$('toast').hidden=true,2300);
+}
+
+function normalizedStatus(current,total,requested){
+return current===total?'finished':
+current>0||requested==='reading'?'reading':'unread';
+}
+
+function percent(b){
+return Math.floor(b.current/b.total*100);
+}
+
+function render(){
+document.documentElement.lang=state.lang;
+document.body.classList.toggle('light',state.theme==='light');
+
+$('themeColor').content=
+state.theme==='light'?'#f4f5f7':'#0c1421';
+
+$('langBtn').textContent=state.lang==='ja'?'EN':'JP';
+
+$('themeBtn').textContent=
+state.lang==='ja'?
+(state.theme==='dark'?'ライト':'ダーク'):
+(state.theme==='dark'?'Light':'Dark');
+
+document.querySelectorAll('[data-t]').forEach(el=>
+el.textContent=t(el.dataset.t));
+
+$('search').placeholder=t('search');
+$('search').setAttribute('aria-label',t('search'));
+
+$('editorTitle').textContent=t(editing?'editBook':'add');
+
+$('totalBooks').textContent=nf(state.books.length);
+
+$('finishedBooks').textContent=nf(
+state.books.filter(b=>b.status==='finished').length
+);
+
+$('readingBooks').textContent=nf(
+state.books.filter(b=>b.status==='reading').length
+);
+
+$('pagesRead').textContent=nf(
+state.books.reduce((s,b)=>s+b.current,0)
+);
+
+warn();
+renderBooks();
+}
+
+function el(tag,cls,txt){
+const n=document.createElement(tag);
+if(cls)n.className=cls;
+if(txt!==undefined)n.textContent=txt;
+return n;
+}
+
+function button(key,fn,cls=''){
+const b=el('button',cls,t(key));
+b.type='button';
+b.addEventListener('click',fn);
+return b;
+}
+
+function renderBooks(){
+document.querySelectorAll('[data-filter]').forEach(b=>{
+const active=b.dataset.filter===filter;
+b.classList.toggle('selected',active);
+b.setAttribute('aria-pressed',String(active));
+});
+
+const q=$('search').value.trim().toLocaleLowerCase();
+
+const books=state.books.filter(b=>
+(filter==='all'||b.status===filter)&&
+(`${b.title} ${b.author}`).toLocaleLowerCase().includes(q)
+);
+
+const root=$('books');
+root.replaceChildren();
+
+if(!books.length){
+root.append(el('div','empty',
+t(state.books.length?'noMatch':'empty')));
+return;
+}
+
+books.forEach(b=>{
+const card=el('article','book');
+const head=el('div','book-head');
+const text=el('div');
+
+text.append(el('h3','',b.title));
+if(b.author)text.append(el('div','muted',b.author));
+
+head.append(text,el('span','pill '+b.status,t(b.status)));
+card.append(head);
+
+const line=el('div','row between muted');
+line.style.marginTop='12px';
+
+line.append(
+el('span','',`${nf(b.current)} / ${nf(b.total)} ${state.lang==='en'&&b.total===1?'page':t('pageUnit')}`),
+el('strong','',`${percent(b)}%`)
+);
+
+const bar=el('div','bar');
+bar.setAttribute('role','progressbar');
+bar.setAttribute('aria-label',t('progress'));
+bar.setAttribute('aria-valuenow',String(percent(b)));
+bar.setAttribute('aria-valuemin','0');
+bar.setAttribute('aria-valuemax','100');
+
+const fill=el('div','bar-fill');
+fill.style.width=percent(b)+'%';
+
+bar.append(fill);
+card.append(line,bar);
+
+if(b.notes||b.insight||b.action){
+const d=el('details');
+d.append(el('summary','',t('details')));
+
+['notes','insight','action'].forEach(k=>{
+if(b[k])d.append(
+el('div','muted',t(k)),
+el('div','detail',b[k])
+);
+});
+
+card.append(d);
+}
+
+const actions=el('div','actions');
+
+actions.append(
+button('update',()=>quickUpdate(b),'primary'),
+button('edit',()=>openEditor(b)),
+button('remove',()=>removeBook(b),'danger')
+);
+
+card.append(actions);
+root.append(card);
+});
+}
+
+function closeEditor(){
+editing=null;
+dirty=false;
+$('editor').hidden=true;
+$('bookForm').reset();
+}
+
+function canDiscard(){
+return !dirty||confirm(t('unsaved'));
+}
+
+function openEditor(b){
+if(!canDiscard())return;
+
+editing=b?b.id:null;
+$('bookForm').reset();
+
+$('bookTitle').value=b?b.title:'';
+$('author').value=b?b.author:'';
+$('status').value=b?b.status:'unread';
+$('total').value=b?b.total:'';
+$('current').value=b?b.current:0;
+
+['notes','insight','action'].forEach(k=>
+$(k).value=b?b[k]:'');
+
+dirty=false;
+$('editor').hidden=false;
+$('editorTitle').textContent=t(b?'editBook':'add');
+
+$('editor').scrollIntoView({
+block:'start',
+behavior:'smooth'
+});
+}
+
+function newId(){
+return globalThis.crypto&&crypto.randomUUID?
+crypto.randomUUID():
+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+}
+
+$('bookForm').addEventListener('input',()=>dirty=true);
+
+$('status').addEventListener('change',()=>{
+if($('status').value==='unread')
+$('current').value=0;
+
+if($('status').value==='finished'&&$('total').value)
+$('current').value=$('total').value;
+});
+
+$('total').addEventListener('input',()=>{
+if($('status').value==='finished')
+$('current').value=$('total').value;
+});
+
+$('bookForm').addEventListener('submit',e=>{
+e.preventDefault();
+
+const title=$('bookTitle').value.trim(),
+total=Number($('total').value),
+current=Number($('current').value);
+
+if(!title||
+!Number.isInteger(total)||
+total<1||
+total>1000000||
+!Number.isInteger(current)||
+current<0||
+current>total){
+toast('invalid');
+return;
+}
+
+const b={
+id:editing||newId(),
+title,
+author:$('author').value.trim(),
+status:normalizedStatus(current,total,$('status').value),
+total,
+current,
+notes:$('notes').value,
+insight:$('insight').value,
+action:$('action').value
+};
+
+const books=editing?
+state.books.map(x=>x.id===editing?b:x):
+[b,...state.books];
+
+if(commit({...state,books})){
+closeEditor();
+filter='all';
+$('search').value='';
+render();
+toast('saved');
+}
+});
+
+function quickUpdate(b){
+if(dirty)return toast('unsaved');
+
+const raw=prompt(
+t('pageAsk').replace('{max}',nf(b.total)),
+String(b.current)
+);
+
+if(raw===null)return;
+
+if(!/^\d+$/.test(raw.trim()))
+return toast('invalidPage');
+
+const n=Number(raw);
+
+if(!Number.isInteger(n)||n<0||n>b.total)
+return toast('invalidPage');
+
+const next={
+...b,
+current:n,
+status:normalizedStatus(
+n,b.total,
+n>0?'reading':b.status==='reading'?'reading':'unread'
+)
+};
+
+if(commit({
+...state,
+books:state.books.map(x=>x.id===b.id?next:x)
+})){
+if(editing===b.id)closeEditor();
+render();
+toast('saved');
+}
+}
+
+function removeBook(b){
+if(dirty||!confirm(t('deleteAsk')))return;
+
+if(commit({
+...state,
+books:state.books.filter(x=>x.id!==b.id)
+})){
+if(editing===b.id)closeEditor();
+render();
+toast('deleted');
+}
+}
+
+$('addBtn').onclick=()=>openEditor(null);
+
+$('cancelBtn').onclick=()=>{
+if(canDiscard())closeEditor();
+};
+
+$('langBtn').onclick=()=>{
+if(commit({
+...state,
+lang:state.lang==='ja'?'en':'ja'
+}))render();
+};
+
+$('themeBtn').onclick=()=>{
+if(commit({
+...state,
+theme:state.theme==='dark'?'light':'dark'
+}))render();
+};
+
+$('search').addEventListener('input',renderBooks);
+
+$('filters').addEventListener('click',e=>{
+const b=e.target.closest('[data-filter]');
+if(b){
+filter=b.dataset.filter;
+renderBooks();
+}
+});
+
+function stamp(d=new Date()){
+const p=n=>String(n).padStart(2,'0');
+
+return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+
+$('exportBtn').onclick=()=>{
+if(blocked){
+warn();
+return;
+}
+
+const blob=new Blob(
+[JSON.stringify(state,null,2)],
+{type:'application/json'}
+);
+
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a');
+
+a.href=url;
+a.download='reading-os-backup-'+stamp()+'.json';
+
+document.body.append(a);
+a.click();
+a.remove();
+
+setTimeout(()=>URL.revokeObjectURL(url),30000);
+toast('exported');
+};
+
+$('importBtn').onclick=()=>{
+$('file').click();
+};
+
+$('file').addEventListener('change',async()=>{
+const f=$('file').files[0];
+$('file').value='';
+
+if(!f)return;
+
+let data;
+
+try{
+data=JSON.parse(await f.text());
+if(!validState(data))throw Error();
+}catch(e){
+toast('badFile');
+return;
+}
+
+if(!canDiscard()||!confirm(t('restoreAsk')))return;
+
+if(commit(data,true)){
+closeEditor();
+filter='all';
+$('search').value='';
+render();
+toast('restored');
+}
+});
+
+render();
+</script>
+</body>
+</html>
